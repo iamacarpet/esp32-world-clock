@@ -223,6 +223,13 @@ switch:
     on_turn_on:  { then: [ lambda: 'id(sched_sleep_stars_en) = true; id(force_redraw) = true;' ] }
     on_turn_off: { then: [ lambda: 'id(sched_sleep_stars_en) = false; id(force_redraw) = true;' ] }
   - platform: template
+    id: ha_school_travel_en
+    name: "Enable School Travel Time"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:  { then: [ lambda: 'id(school_travel_en) = true; id(force_redraw) = true;' ] }
+    on_turn_off: { then: [ lambda: 'id(school_travel_en) = false; id(force_redraw) = true;' ] }
+  - platform: template
     id: ha_ev_travel_en
     name: "Account for Calendar Travel Time"
     optimistic: true
@@ -264,6 +271,17 @@ datetime:
     initial_value: "2027-08-01"
 
 number:
+  - platform: template
+    id: ha_school_travel_min
+    name: "School Travel Time"
+    min_value: 5
+    max_value: 60
+    step: 5
+    unit_of_measurement: "min"
+    optimistic: true
+    restore_value: true
+    initial_value: 15
+    on_value: { then: [ lambda: 'id(force_redraw) = true;' ] }
   - platform: template
     id: ha_launchpad_hide_delay
     name: "Keep Launchpad After School Time"
@@ -471,6 +489,8 @@ interval:
           id(minimal_teen_mode) = (id(ha_age_profile).current_option() == "Teen & Study Desk (12+)");
           id(launchpad_start_min) = (int)id(ha_launchpad_start_time).hour * 60 + (int)id(ha_launchpad_start_time).minute;
           id(school_leave_min) = (int)id(ha_school_leave_time).hour * 60 + (int)id(ha_school_leave_time).minute;
+          id(school_travel_en) = id(ha_school_travel_en).state;
+          id(school_travel_min) = (int)roundf(std::isnan(id(ha_school_travel_min).state) ? 15.0f : id(ha_school_travel_min).state);
           id(launchpad_hide_delay_min) = (int)roundf(std::isnan(id(ha_launchpad_hide_delay).state) ? 30.0f : id(ha_launchpad_hide_delay).state);
           id(launchpad_nonschool_end_min) = (int)id(ha_launchpad_nonschool_end_time).hour * 60 + (int)id(ha_launchpad_nonschool_end_time).minute;
 

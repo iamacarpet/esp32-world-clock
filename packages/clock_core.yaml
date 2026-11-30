@@ -88,6 +88,8 @@ globals:
   - { id: cal_display_style, type: int, restore_value: no, initial_value: '0' }
   - { id: launchpad_start_min, type: int, restore_value: no, initial_value: '420' }
   - { id: school_leave_min, type: int, restore_value: no, initial_value: '510' }
+  - { id: school_travel_en, type: bool, restore_value: no, initial_value: 'false' }
+  - { id: school_travel_min, type: int, restore_value: no, initial_value: '15' }
   - { id: launchpad_hide_delay_min, type: int, restore_value: no, initial_value: '30' }
   - { id: launchpad_nonschool_end_min, type: int, restore_value: no, initial_value: '630' }
   - { id: cal_prominent_active, type: bool, restore_value: no, initial_value: 'false' }
@@ -406,7 +408,8 @@ script:
           world_clock::IcsFeedSummary fam_use = id(fam_cal_summary);
           world_clock::IcsFeedSummary sch_use = id(sch_cal_summary);
           if (preview_school && !fam_use.valid && !sch_use.valid) {
-            now_m = id(school_leave_min) - 22;
+            int eff_lv = id(school_leave_min) - (id(school_travel_en) ? id(school_travel_min) : 0);
+            now_m = std::max(0, eff_lv - 22);
             snprintf(fam_use.today_allday, sizeof(fam_use.today_allday), "PE Kit & Reading Book");
             fam_use.today_timed[0].valid = true;
             fam_use.today_timed[0].minute_of_day = 16 * 60;
@@ -446,29 +449,12 @@ script:
             lv_obj_set_style_bg_color(id(lp_school_pill), lv_color_hex(0x0B3B3A), 0);
             lv_obj_set_style_border_color(id(lp_school_pill), lv_color_hex(0x14B8A6), 0);
             lv_obj_set_style_text_color(id(lp_school_lbl), lv_color_hex(0x5EEAD4), 0);
-            int leave_m = id(school_leave_min);
-            int span_m = std::max(15, leave_m - id(launchpad_start_min));
-            int grace_m = std::max(5, id(launchpad_hide_delay_min));
-            int rem_m = leave_m - now_m;
-            char cdl[56];
-            int pct = 100;
-            uint32_t bar_col = 0x14B8A6;
-            if (rem_m > 0) {
-              snprintf(cdl, sizeof(cdl), "LEAVE FOR SCHOOL IN %d MIN", rem_m);
-              pct = std::clamp((int)((span_m - rem_m) * 100 / span_m), 5, 98);
-              if (rem_m <= 10) bar_col = 0xF59E0B;
-            } else if (-rem_m <= grace_m) {
-              snprintf(cdl, sizeof(cdl), "TIME TO LEAVE FOR SCHOOL!");
-              pct = 100;
-              bar_col = 0xEF4444;
-            } else {
-              std::string lt = world_clock::format_short_time(leave_m / 60, leave_m % 60, id(use_24h_clock));
-              snprintf(cdl, sizeof(cdl), "SCHOOL DAY · LEAVE AT %s", lt.c_str());
-              pct = 100;
-            }
-            lv_obj_set_style_bg_color(id(lp_countdown_bar), lv_color_hex(bar_col), LV_PART_INDICATOR);
-            lv_label_set_text(id(lp_countdown_lbl), cdl);
-            lv_bar_set_value(id(lp_countdown_bar), pct, LV_ANIM_OFF);
+            auto scd = world_clock::evaluate_school_countdown(
+                now_m, id(launchpad_start_min), id(school_leave_min), id(launchpad_hide_delay_min),
+                id(school_travel_en), id(school_travel_min), id(use_24h_clock));
+            lv_obj_set_style_bg_color(id(lp_countdown_bar), lv_color_hex(scd.bar_color), LV_PART_INDICATOR);
+            lv_label_set_text(id(lp_countdown_lbl), scd.label.c_str());
+            lv_bar_set_value(id(lp_countdown_bar), scd.progress_pct, LV_ANIM_OFF);
           }
           lv_obj_set_size(id(lp_school_pill), LV_SIZE_CONTENT, LV_SIZE_CONTENT);
 

@@ -698,6 +698,32 @@ int main() {
     assert(ev_b2b.active && ev_b2b.phase == 1 && ev_b2b.event_title == "PARK PLAYDATE");
   }
 
+  // 16. v1.4.1 School Travel Time (Toggle + Adjustable Duration on Morning Launchpad)
+  {
+    // Travel OFF: 08:08 with 08:30 leave time -> "LEAVE FOR SCHOOL IN 22 MIN" (teal)
+    auto s_off = evaluate_school_countdown(8 * 60 + 8, 7 * 60, 8 * 60 + 30, 30, false, 15, false);
+    assert(s_off.label == "LEAVE FOR SCHOOL IN 22 MIN" && s_off.bar_color == 0x14B8A6);
+
+    // Travel ON (15m, School bell 08:45 -> effective leave 08:30):
+    // 08:08 -> "LEAVE IN 22 MIN · SCHOOL 8:45 AM" (teal); 08:22 -> amber warning!
+    auto s_pre = evaluate_school_countdown(8 * 60 + 8, 7 * 60, 8 * 60 + 45, 30, true, 15, false);
+    assert(s_pre.label == "LEAVE IN 22 MIN · SCHOOL 8:45 AM" && s_pre.bar_color == 0x14B8A6);
+    auto s_soon = evaluate_school_countdown(8 * 60 + 22, 7 * 60, 8 * 60 + 45, 30, true, 15, false);
+    assert(s_soon.label == "LEAVE IN 8 MIN · SCHOOL 8:45 AM" && s_soon.bar_color == 0xF59E0B);
+
+    // Travel window (08:30..08:44): coral bar at 100%, "LEAVE NOW · SCHOOL IN 11 MIN"
+    auto s_trv = evaluate_school_countdown(8 * 60 + 34, 7 * 60, 8 * 60 + 45, 30, true, 15, false);
+    assert(s_trv.label == "LEAVE NOW · SCHOOL IN 11 MIN" && s_trv.progress_pct == 100 && s_trv.bar_color == 0xF97316);
+
+    // Post-bell grace period (08:50): red bar, "SCHOOL STARTED 5 MIN AGO!"
+    auto s_late = evaluate_school_countdown(8 * 60 + 50, 7 * 60, 8 * 60 + 45, 30, true, 15, false);
+    assert(s_late.label == "SCHOOL STARTED 5 MIN AGO!" && s_late.bar_color == 0xEF4444);
+
+    // 24h formatting check
+    auto s_24 = evaluate_school_countdown(8 * 60 + 8, 7 * 60, 8 * 60 + 45, 30, true, 15, true);
+    assert(s_24.label == "LEAVE IN 22 MIN · SCHOOL 08:45");
+  }
+
   printf("ALL CLOCK_MATH & ICS_PARSER UNIT TESTS PASSED!\n");
   return 0;
 }

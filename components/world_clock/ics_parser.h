@@ -817,6 +817,64 @@ inline EventTakeoverState evaluate_event_takeover(const IcsFeedSummary &fam, con
   return st;
 }
 
+// Evaluates the Morning Launchpad School Countdown header & progress bar,
+// with optional School Travel Time support (Target = school start/arrival time; effective leave = target - travel).
+struct SchoolCountdownState {
+  std::string label;
+  int progress_pct{100};
+  uint32_t bar_color{0x14B8A6};
+};
+
+inline SchoolCountdownState evaluate_school_countdown(int now_m, int start_m, int target_m, int grace_m,
+                                                      bool travel_en, int travel_min, bool use_24h) {
+  SchoolCountdownState s;
+  int trv = travel_en ? std::clamp(travel_min, 0, 120) : 0;
+  int eff_leave_m = std::max(0, target_m - trv);
+  int span_m = std::max(15, eff_leave_m - start_m);
+  int g_m = std::max(5, grace_m);
+  char cdl[64];
+
+  if (now_m < eff_leave_m) {
+    int rem_m = eff_leave_m - now_m;
+    if (trv > 0) {
+      std::string st_s = format_short_time(target_m / 60, target_m % 60, use_24h);
+      if (rem_m == 1) snprintf(cdl, sizeof(cdl), "LEAVE IN 1 MIN · SCHOOL %s", st_s.c_str());
+      else snprintf(cdl, sizeof(cdl), "LEAVE IN %d MIN · SCHOOL %s", rem_m, st_s.c_str());
+    } else {
+      if (rem_m == 1) snprintf(cdl, sizeof(cdl), "LEAVE FOR SCHOOL IN 1 MIN");
+      else snprintf(cdl, sizeof(cdl), "LEAVE FOR SCHOOL IN %d MIN", rem_m);
+    }
+    s.label = cdl;
+    s.progress_pct = std::clamp((int)((span_m - rem_m) * 100 / span_m), 5, 98);
+    s.bar_color = (rem_m <= 10) ? 0xF59E0B : 0x14B8A6;
+  } else if (trv > 0 && now_m < target_m) {
+    int to_bell = target_m - now_m;
+    if (to_bell == 1) snprintf(cdl, sizeof(cdl), "LEAVE NOW · SCHOOL IN 1 MIN");
+    else snprintf(cdl, sizeof(cdl), "LEAVE NOW · SCHOOL IN %d MIN", to_bell);
+    s.label = cdl;
+    s.progress_pct = 100;
+    s.bar_color = 0xF97316;
+  } else if (now_m <= target_m + g_m) {
+    int late_m = now_m - target_m;
+    if (trv > 0 && late_m > 0) {
+      if (late_m == 1) snprintf(cdl, sizeof(cdl), "SCHOOL STARTED 1 MIN AGO!");
+      else snprintf(cdl, sizeof(cdl), "SCHOOL STARTED %d MIN AGO!", late_m);
+    } else {
+      snprintf(cdl, sizeof(cdl), "TIME TO LEAVE FOR SCHOOL!");
+    }
+    s.label = cdl;
+    s.progress_pct = 100;
+    s.bar_color = 0xEF4444;
+  } else {
+    std::string lt = format_short_time(eff_leave_m / 60, eff_leave_m % 60, use_24h);
+    snprintf(cdl, sizeof(cdl), "SCHOOL DAY · LEAVE AT %s", lt.c_str());
+    s.label = cdl;
+    s.progress_pct = 100;
+    s.bar_color = 0x14B8A6;
+  }
+  return s;
+}
+
 // Zero-allocation streaming RFC 5545 (.ics) parser designed for Core 0 HTTP callbacks.
 // Handles multi-megabyte iCloud / Google / School feeds using < 2 KB of stack/member memory!
 class IcsStreamParser {
