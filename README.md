@@ -9,8 +9,10 @@ Available in **three plug-and-play flavours** from one modular codebase:
 2. **Home Assistant Kids & Teen Clock** (`examples/leo-clock-ha.yaml`) — Native encrypted ESPHome API with HA weather, ISS, **direct Core 0 `.ics` / `webcal://` calendar URLs right inside Home Assistant** (zero HA calendar integration needed — or optional HA calendar sensors), symmetric school-night bedtimes, Morning Launchpad, Focus Pomodoro, and 4-phase circadian dimming.
 3. **Adult / Office Desk** (`examples/office-clock-energy-ha.yaml`) — Same live world map, solar terminator, night-side city lights & ISS tracker, with a **pluggable Band 3 dock** swapped out for live Home Assistant Solar / Load / Battery / Grid & Tariff telemetry (or any custom HA dock you build!).
 
-**Parent & Gift Box Guides:**
-- [**Parent Guide (`docs/PARENT_GUIDE.md`)**](docs/PARENT_GUIDE.md) — Plain-English guide to every setting, Apple iCloud / Google / School `.ics` calendars (Standalone & Home Assistant), Morning Launchpad, Multi-Event Priority Modes, Symmetric School-Night Bedtimes, Focus Pomodoro, Tooth Fairy mode, and iPhone OTA updates.
+**Documentation & Guides:**
+- [**Parent Guide (`docs/PARENT_GUIDE.md`)**](docs/PARENT_GUIDE.md) — Quick plain-English guide to first-time setup, everyday controls, 4-phase circadian sleep trainer, Tooth Fairy mode & iPhone OTA updates.
+- [**Calendar, Launchpad & "Now & Next" Guide (`docs/CALENDAR_GUIDE.md`)**](docs/CALENDAR_GUIDE.md) — Apple iCloud / Google / School `.ics` setup, Morning Launchpad, School Travel Time, autism-friendly Event Countdown Takeover (with native iPhone Travel Time), Priority Modes & event tags.
+- [**Detailed Configuration Reference (`docs/CONFIGURATION.md`)**](docs/CONFIGURATION.md) — Every Web UI & Home Assistant setting, `{token}`, modular `packages/` map, YAML substitutions & HA template sensors.
 - [**Printable 1-Page Quick-Start Card (`docs/QUICK_START_CARD.md`)**](docs/QUICK_START_CARD.md) — Ready to print and pop inside a gift box!
 
 ---
@@ -152,7 +154,9 @@ Multiple clocks in the same household can run the exact same `.bin` without coll
 ├── sim/                          # Headless ESPHome host + SnapshotDisplay emulators (zero X11/SDL!)
 ├── scripts/run_emulator.py       # Compiles/runs emulators, builds PNG gallery & GIF/MP4 reels
 ├── docs/
-│   ├── PARENT_GUIDE.md           # Full plain-English parent & iCloud/Google/School Calendar guide
+│   ├── PARENT_GUIDE.md           # Concise everyday parent setup, sleep trainer & OTA guide
+│   ├── CALENDAR_GUIDE.md         # iCloud/Google/School .ics, Launchpad, School Travel & Now/Next guide
+│   ├── CONFIGURATION.md          # Complete settings, YAML substitutions, packages & HA templates reference
 │   ├── QUICK_START_CARD.md       # Printable 1-page gift-box quick-start card
 │   └── media/                    # Web-ready PNG stills & optimized animated GIF previews
 ├── .github/workflows/            # CI (tests + firmware builds + emulator media) & Release builds
