@@ -242,6 +242,7 @@ select:
       - "Australia Perth (AWST)"
       - "New Zealand (NZST/NZDT)"
       - "UTC"
+      - "Australia Adelaide (ACST/ACDT)"
     web_server: { sorting_group_id: grp_profile, sorting_weight: 55 }
     on_value:
       then:

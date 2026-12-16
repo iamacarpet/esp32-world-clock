@@ -584,6 +584,8 @@ inline bool apply_named_timezone(const std::string &name) {
     tz = {14400, 10800, mwd(3, 2, 0, 7200), mwd(11, 1, 0, 7200)};
   } else if (name == "Australia Sydney (AEST/AEDT)") {
     tz = {-36000, -39600, mwd(10, 1, 0, 7200), mwd(4, 1, 0, 10800)};
+  } else if (name == "Australia Adelaide (ACST/ACDT)") {
+    tz = {-34200, -37800, mwd(10, 1, 0, 7200), mwd(4, 1, 0, 10800)};
   } else if (name == "Australia Perth (AWST)") {
     tz = {-28800, -28800, none, none};
   } else if (name == "New Zealand (NZST/NZDT)") {
